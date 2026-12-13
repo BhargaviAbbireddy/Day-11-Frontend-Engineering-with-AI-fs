@@ -15,6 +15,7 @@ from pathlib import Path
 from docx import Document
 from docx.enum.table import WD_TABLE_ALIGNMENT
 from docx.enum.text import WD_ALIGN_PARAGRAPH
+from docx.opc.constants import RELATIONSHIP_TYPE
 from docx.oxml import OxmlElement
 from docx.oxml.ns import qn
 from docx.shared import Inches, Pt, RGBColor
@@ -136,6 +137,34 @@ def _add_heading(doc: Document, text: str, level: int = 2) -> None:
     run.font.color.rgb = NAVY_RGB
 
 
+def _add_hyperlink(paragraph, url: str, text: str) -> None:
+    part = paragraph.part
+    r_id = part.relate_to(url, RELATIONSHIP_TYPE.HYPERLINK, is_external=True)
+    hyperlink = OxmlElement("w:hyperlink")
+    hyperlink.set(qn("r:id"), r_id)
+    new_run = OxmlElement("w:r")
+    r_pr = OxmlElement("w:rPr")
+    r_fonts = OxmlElement("w:rFonts")
+    r_fonts.set(qn("w:ascii"), "Calibri")
+    r_fonts.set(qn("w:hAnsi"), "Calibri")
+    r_pr.append(r_fonts)
+    sz = OxmlElement("w:sz")
+    sz.set(qn("w:val"), "20")
+    r_pr.append(sz)
+    color = OxmlElement("w:color")
+    color.set(qn("w:val"), "0F5298")
+    r_pr.append(color)
+    u = OxmlElement("w:u")
+    u.set(qn("w:val"), "single")
+    r_pr.append(u)
+    new_run.append(r_pr)
+    t = OxmlElement("w:t")
+    t.text = text
+    new_run.append(t)
+    hyperlink.append(new_run)
+    paragraph._p.append(hyperlink)
+
+
 def _add_body(doc: Document, text: str, *, space_after: int = 5) -> None:
     p = doc.add_paragraph()
     p.paragraph_format.space_before = Pt(0)
@@ -244,11 +273,16 @@ def build_document() -> Document:
     t_run.font.size = Pt(22)
     t_run.font.color.rgb = NAVY_RGB
 
-    _add_body(
-        doc,
-        "FS03\n"
-        "Week 3 \u2022 Full Stack specialization\n"
-        "Repository: https://github.com/BhargaviAbbireddy/Day-11-Frontend-Engineering-with-AI-fs",
+    meta_p = doc.add_paragraph()
+    meta_p.paragraph_format.space_before = Pt(0)
+    meta_p.paragraph_format.space_after = Pt(5)
+    r_meta = meta_p.add_run("FS03\nWeek 3 \u2022 Full Stack specialization\nRepository: ")
+    r_meta.font.name = "Calibri"
+    r_meta.font.size = Pt(10)
+    _add_hyperlink(
+        meta_p,
+        "https://github.com/BhargaviAbbireddy/Day-11-Frontend-Engineering-with-AI-fs",
+        "https://github.com/BhargaviAbbireddy/Day-11-Frontend-Engineering-with-AI-fs",
     )
 
     _add_heading(doc, "1. My learning objective")

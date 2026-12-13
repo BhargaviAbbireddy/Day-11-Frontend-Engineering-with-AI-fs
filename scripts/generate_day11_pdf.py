@@ -73,7 +73,7 @@ def build_html() -> str:
 <div class="meta-block">
   FS03<br/>
   Week 3 • Full Stack specialization<br/>
-  Repository: https://github.com/BhargaviAbbireddy/Day-11-Frontend-Engineering-with-AI-fs
+  Repository: <a href="https://github.com/BhargaviAbbireddy/Day-11-Frontend-Engineering-with-AI-fs" style="color:#0F5298;">https://github.com/BhargaviAbbireddy/Day-11-Frontend-Engineering-with-AI-fs</a>
 </div>
 
 <h2>1. My learning objective</h2>
