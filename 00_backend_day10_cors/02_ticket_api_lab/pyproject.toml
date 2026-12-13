@@ -1,0 +1,23 @@
+[project]
+name = "ticket-api-lab"
+version = "0.1.0"
+description = "Day 10 FS02 Lab: OpenAPI-first Persistent Ticket API with SQLAlchemy 2.0, Alembic, Pagination, Filtering, and Integration Tests"
+readme = "README.md"
+requires-python = ">=3.12"
+dependencies = [
+    "alembic>=1.14.0",
+    "fastapi>=0.115.0",
+    "pydantic>=2.9.0",
+    "sqlalchemy>=2.0.35",
+    "uvicorn>=0.32.0",
+]
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.0",
+    "pytest>=8.3.0",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

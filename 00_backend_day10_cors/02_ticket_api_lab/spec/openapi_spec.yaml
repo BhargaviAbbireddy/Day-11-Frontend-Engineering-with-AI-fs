@@ -1,0 +1,194 @@
+openapi: 3.1.0
+info:
+  title: Support Ticket API
+  version: 1.0.0
+  description: >
+    OpenAPI-first specification for Day 10 Lab (Ticket API with Persistence).
+    Supports users, tickets, comments, pagination, status/priority filtering,
+    and RFC 9457 Problem Details error responses.
+paths:
+  /health:
+    get:
+      summary: Health Check
+      tags: [Health]
+      responses:
+        "200":
+          description: Service and database health status
+  /users:
+    get:
+      summary: List Users (Paginated)
+      tags: [Users]
+      parameters:
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        "200":
+          description: Paginated list of users
+    post:
+      summary: Create User
+      tags: [Users]
+      responses:
+        "201":
+          description: User created
+        "409":
+          description: Duplicate email (Problem Details)
+        "422":
+          description: Validation error (Problem Details)
+  /users/{user_id}:
+    get:
+      summary: Get User by ID
+      tags: [Users]
+      parameters:
+        - name: user_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: User details
+        "404":
+          description: User not found (Problem Details)
+  /tickets:
+    get:
+      summary: List Tickets (Paginated + Filtered)
+      tags: [Tickets]
+      parameters:
+        - name: status
+          in: query
+          schema: { type: string, enum: [open, in_progress, resolved, closed] }
+        - name: priority
+          in: query
+          schema: { type: string, enum: [low, medium, high, critical] }
+        - name: category
+          in: query
+          schema: { type: string }
+        - name: reporter_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: assignee_id
+          in: query
+          schema: { type: integer, minimum: 1 }
+        - name: search
+          in: query
+          schema: { type: string }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        "200":
+          description: Paginated tickets matching filters
+        "422":
+          description: Invalid filter or pagination query parameter
+    post:
+      summary: Create Ticket
+      tags: [Tickets]
+      responses:
+        "201":
+          description: Ticket created
+        "404":
+          description: Reporter or assignee not found (Problem Details)
+        "422":
+          description: Validation error (Problem Details)
+  /tickets/{ticket_id}:
+    get:
+      summary: Get Ticket Detail (with Reporter, Assignee & Comments)
+      tags: [Tickets]
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Ticket detail
+        "404":
+          description: Ticket not found (Problem Details)
+    put:
+      summary: Replace Ticket
+      tags: [Tickets]
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Ticket replaced
+        "404":
+          description: Ticket or referenced user not found
+        "409":
+          description: Invalid status transition
+        "422":
+          description: Validation error
+    patch:
+      summary: Partially Update Ticket
+      tags: [Tickets]
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "200":
+          description: Ticket updated
+        "404":
+          description: Ticket or referenced user not found
+        "409":
+          description: Invalid status transition
+        "422":
+          description: Validation error
+    delete:
+      summary: Delete Ticket
+      tags: [Tickets]
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "204":
+          description: Ticket deleted
+        "404":
+          description: Ticket not found
+  /tickets/{ticket_id}/comments:
+    get:
+      summary: List Comments for a Ticket (Paginated)
+      tags: [Comments]
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+        - name: page
+          in: query
+          schema: { type: integer, minimum: 1, default: 1 }
+        - name: page_size
+          in: query
+          schema: { type: integer, minimum: 1, maximum: 100, default: 10 }
+      responses:
+        "200":
+          description: Paginated ticket comments
+        "404":
+          description: Ticket not found
+    post:
+      summary: Add Comment to Ticket
+      tags: [Comments]
+      parameters:
+        - name: ticket_id
+          in: path
+          required: true
+          schema: { type: integer, minimum: 1 }
+      responses:
+        "201":
+          description: Comment added
+        "404":
+          description: Ticket or author not found
+        "422":
+          description: Validation error

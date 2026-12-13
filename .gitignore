@@ -1,0 +1,21 @@
+# Dependencies & virtualenvs
+node_modules/
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# Build & test outputs
+dist/
+coverage/
+*.db
+*.sqlite3
+*.log
+*.zip
+
+# Local env overrides & temporary Word files
+.env
+.env.local
+*.tsbuildinfo
+~$*
+Day11_Frontend_Engineering_Evidence_Report_Final.docx

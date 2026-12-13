@@ -1,0 +1,33 @@
+---
+description: Enforced React + TypeScript component architecture, API integration, and accessibility rules for Day 11 (FS03)
+globs: ["01_react_tasks_practice/src/**/*", "02_ticket_frontend_lab/src/**/*"]
+alwaysApply: true
+---
+
+# Frontend Engineering Architecture & Quality Rules
+
+## 1. Enforced Folder Structure
+All frontend apps must strictly follow this separation of concerns:
+- `src/types/` — Domain TypeScript interfaces and union/const enums matching backend schemas.
+- `src/api/` — Typed `fetch` clients, RFC 9457 `ProblemDetail` error parsing, and `import.meta.env.VITE_*` config. Never call `fetch()` inside presentational components.
+- `src/hooks/` — Custom React hooks (`useTickets`, `useTicketDetail`, `useUsers`, `useTasks`) managing `loading`, `error`, and data state.
+- `src/components/common/` — Reusable UI primitives (`StatusBadge`, `PriorityBadge`, `AlertBanner`, `EmptyState`, `LoadingSkeleton`, `PaginationControls`).
+- `src/components/tickets/` or `src/components/tasks/` — Feature-focused presentational and form components.
+- `src/pages/` — Route/page containers composing hooks and components.
+
+## 2. Component Size & React Standards
+- Keep every component file focused and under ~160 lines (split large forms, filters, lists, and detail panels into single-responsibility components).
+- Never use direct DOM manipulation (`document.querySelector`, `document.getElementById`, `.innerHTML`).
+- Always provide unique, stable `key` props on mapped lists (never array indices for mutable lists).
+- Avoid unnecessary re-renders by memoizing derived lists (`useMemo`) and callbacks (`useCallback`) or wrapping list cards with `React.memo` where appropriate.
+
+## 3. Environment Config & Error Handling
+- Never hardcode API URLs inside components or `src/api/` files. Read from `import.meta.env.VITE_API_BASE_URL` (or `VITE_TASKS_API_URL`) with a local fallback only for dev.
+- Always handle and render three explicit async UI states: **Loading**, **Empty**, and **Error** (with retry capability).
+- Validate forms on both client (immediate inline UX feedback) and server (parse FastAPI `422` `errors[]` and `409` Problem Details).
+
+## 4. Accessibility (Target: Lighthouse >= 90)
+- Use semantic HTML (`<header>`, `<main>`, `<nav>`, `<section>`, `<aside>`, ordered headings `h1` -> `h2` -> `h3`).
+- Every form control (`<input>`, `<select>`, `<textarea>`) must have a visible `<label htmlFor="...">` and `aria-describedby` for inline errors.
+- Every button must have a clear accessible name, `type="button"` or `type="submit"`, keyboard focusability, and visible `:focus-visible` styling.
+- Maintain WCAG AA color contrast (>= 4.5:1) and announce dynamic states via `aria-live="polite"` / `role="alert"`.
